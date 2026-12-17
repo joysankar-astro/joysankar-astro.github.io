@@ -20,4 +20,6 @@ To add a publication, copy one `<li>` in the right list (Refereed, Preprints, or
 
 To refresh the collaboration map after new papers reach OpenAlex, run `python3 tools/collab.py`. It needs only the Python standard library. The map counts every OpenAlex work, including datasets and software.
 
+The CSS and JS links in `index.html` end in `?v=YYYYMMDD`. Change that date (and the footer date) whenever a file in `assets/` changes, so browsers fetch the new version instead of a cached one.
+
 Preview locally with `python3 -m http.server` in this folder, then commit and push to `main`. GitHub Pages deploys it automatically.

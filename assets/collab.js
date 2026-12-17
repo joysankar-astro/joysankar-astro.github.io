@@ -13,14 +13,15 @@
   var home = [D.home.lon, D.home.lat];
   var maxC = 0, k;
   for (k in D.countries) maxC = Math.max(maxC, D.countries[k]);
-  var maxN = D.institutions.reduce(function (m, i) { return Math.max(m, i.n); }, 1);
-  var pts = D.institutions.map(function (i, j) {
+  var places = D.cities || D.institutions;
+  var maxN = places.reduce(function (m, i) { return Math.max(m, i.n); }, 1);
+  var pts = places.map(function (i, j) {
     return { d: i, p: [i.lon, i.lat], ip: d3.geoInterpolate(home, [i.lon, i.lat]), off: (j * 0.618) % 1 };
   });
 
   var proj = d3.geoOrthographic().clipAngle(90).precision(0.4);
   var path = d3.geoPath(proj, ctx);
-  var rot = [-45, -30], target = null;  // start over Europe and India
+  var rot = [-35, -38], target = null;  // start over Europe, tilted so India and Africa sit lower
   var size = 0, dpr = 1;
   var C = {};
 
@@ -69,10 +70,10 @@
     ctx.strokeStyle = C.bg; ctx.lineWidth = 0.5; ctx.stroke();
 
     // great-circle lines from Warsaw
-    ctx.lineWidth = 0.8;
+    ctx.lineWidth = 0.6;
     ctx.strokeStyle = C.orange;
     pts.forEach(function (q) {
-      ctx.globalAlpha = 0.18 + 0.5 * q.d.n / maxN;
+      ctx.globalAlpha = 0.12 + 0.4 * q.d.n / maxN;
       ctx.beginPath(); path({ type: "LineString", coordinates: [home, q.p] }); ctx.stroke();
     });
 
@@ -93,9 +94,9 @@
     pts.forEach(function (q) {
       if (!visible(q.p)) { q.xy = null; return; }
       q.xy = proj(q.p);
-      ctx.beginPath(); ctx.arc(q.xy[0], q.xy[1], 1.8 + 1.6 * Math.sqrt(q.d.n), 0, 7);
-      ctx.fillStyle = C.orange; ctx.fill();
-      ctx.strokeStyle = C.bg; ctx.lineWidth = 0.8; ctx.stroke();
+      ctx.beginPath(); ctx.arc(q.xy[0], q.xy[1], 1.3 + 1.1 * Math.sqrt(q.d.n), 0, 7);
+      ctx.fillStyle = C.orange; ctx.globalAlpha = 0.85; ctx.fill();
+      ctx.globalAlpha = 1; ctx.strokeStyle = C.bg; ctx.lineWidth = 0.6; ctx.stroke();
     });
 
     // Warsaw, with a slow pulse
@@ -174,8 +175,9 @@
     if (!best) { tip.hidden = true; cv.style.cursor = "grab"; return; }
     cv.style.cursor = "pointer";
     hold = performance.now() + 2500;
-    showTip(x, y, "<b>" + esc(best.d.name) + "</b><br>" + esc(best.d.city || "") +
-      (best.d.city ? ", " : "") + cname(best.d.cc) + " &middot; " + best.d.n + (best.d.n > 1 ? " works" : " work"));
+    var d = best.d, list = d.insts || [d.name], more = list.length > 4 ? "<br>and " + (list.length - 4) + " more" : "";
+    showTip(x, y, "<b>" + esc(d.city || list[0]) + ", " + cname(d.cc) + "</b> &middot; " + d.n + (d.n > 1 ? " works" : " work") +
+      "<br><span>" + list.slice(0, 4).map(esc).join("<br>") + more + "</span>");
   }
   function showTip(x, y, html) {
     tip.innerHTML = html; tip.hidden = false;
@@ -190,9 +192,9 @@
 
   // ---- side panel: totals and the top countries ----
   box.querySelector(".cstats").innerHTML =
-    "<b>" + D.papers + "</b> works &middot; <b>" + (D.institutions.length + 1) + "</b> institutes &middot; <b>" +
-    Object.keys(D.countries).length + "</b> countries";
-  var list = box.querySelector(".ctry"), cc = Object.keys(D.countries), top = cc.slice(0, 10);
+    "<span><b>" + D.papers + "</b> works</span> &middot; <span><b>" + (D.institutions.length + 1) + "</b> institutes</span> &middot; <span><b>" +
+    Object.keys(D.countries).length + "</b> countries</span>";
+  var list = box.querySelector(".ctry"), cc = Object.keys(D.countries), top = cc.slice(0, 8);
   top.forEach(function (c) {
     var li = document.createElement("li"), b = document.createElement("button");
     b.type = "button";
@@ -209,7 +211,9 @@
   if (cc.length > top.length) {
     var more = document.createElement("li");
     more.className = "more";
-    more.textContent = "and " + cc.slice(top.length).map(cname).join(", ");
+    var rest = cc.slice(top.length).map(cname);
+    more.textContent = "+ " + rest.length + " more countries";
+    more.title = rest.join(", ");
     list.appendChild(more);
   }
   box.querySelector(".cupd").textContent = D.updated;

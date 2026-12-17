@@ -159,18 +159,20 @@ body { padding-bottom: 46px; }
 
 /* collaboration globe */
 .collab { display: flex; gap: 32px; align-items: center; margin: 18px 0 8px; }
-.collab .globe { position: relative; flex: 0 0 360px; max-width: 100%; }
+.collab .globe { position: relative; flex: 0 0 420px; max-width: 100%; }
 .collab canvas { display: block; width: 100%; cursor: grab; touch-action: none; }
 .collab canvas:active { cursor: grabbing; }
 .ctip {
   position: absolute; pointer-events: none; z-index: 2;
   background: var(--bg); border: 1px solid var(--rule); border-radius: 4px;
-  padding: 5px 9px; font-size: 14px; line-height: 1.35; white-space: nowrap;
+  padding: 6px 10px; font-size: 14px; line-height: 1.4; white-space: nowrap;
   box-shadow: 0 2px 10px rgba(0,0,0,.08);
 }
 .cside { flex: 1; min-width: 0; }
-.cstats { font-size: 16px; color: var(--soft); margin-bottom: 10px; }
-.cstats b { color: var(--orange); font-weight: 600; font-size: 20px; }
+.ctip span { color: var(--soft); font-size: 13px; }
+@media (max-width: 800px) { .collab .globe { flex-basis: 360px; } }
+.cstats { font-size: 15.5px; color: var(--soft); margin-bottom: 10px; }
+.cstats b { color: var(--orange); font-weight: 600; font-size: 19px; }
 ol.ctry { list-style: none; padding: 0; margin: 0 0 12px; font-size: 15.5px; }
 ol.ctry li { margin: 0; }
 ol.ctry button {
@@ -186,7 +188,7 @@ ol.ctry li.more { font-size: 14px; color: var(--faint); margin-top: 6px; line-he
 
 @media (max-width: 600px) {
   .collab { flex-direction: column; align-items: stretch; gap: 16px; }
-  .collab .globe { flex-basis: auto; width: min(100%, 340px); margin: 0 auto; }
+  .collab .globe { flex-basis: auto; width: 100%; max-width: 380px; margin: 0 auto; }
 }
 
 /* collaboration boxes in the Research section */
@@ -235,3 +237,4 @@ ul.chips li { margin: 0; font-size: 14.5px; padding: 1px 10px; border: 1px solid
 .prog-op { border-left-color: var(--green); }
 .prog-op table.tt { margin: 4px 0 0; max-width: none; }
 .prog-tel { font-size: 15px; color: var(--soft); margin: 0 0 12px; }
+.cstats span { white-space: nowrap; }
